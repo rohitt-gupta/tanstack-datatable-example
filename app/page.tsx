@@ -1,48 +1,54 @@
 "use client"
 
-import { useState, useMemo } from "react"
-import { motion, AnimatePresence } from "framer-motion"
+import { useState, useMemo, useEffect } from "react"
 import {
   useReactTable,
   getCoreRowModel,
   getFilteredRowModel,
   getSortedRowModel,
-  flexRender,
   createColumnHelper,
 } from "@tanstack/react-table"
+import { motion, AnimatePresence } from "framer-motion"
 import {
   Search,
   Filter,
   LayoutGrid,
-  Settings,
-  HelpCircle,
-  Upload,
-  Bell,
-  Share,
-  ChevronDown,
-  ChevronRight,
+  Table,
   X,
   ArrowUpDown,
   ArrowUp,
   ArrowDown,
-  Calendar,
   MessageSquare,
-  Tag,
   User,
-  Clock,
+  Tag,
   Edit3,
   Save,
   XCircle,
-  Menu,
-  Minimize2,
-  Grid3X3,
-  List,
+  Bell,
+  HelpCircle,
+  Upload,
+  Settings,
+  Users,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Textarea } from "@/components/ui/textarea"
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarProvider,
+  SidebarTrigger,
+} from "@/components/ui/sidebar"
 
 // Mock data with realistic project management tasks
 const mockData = [
@@ -918,17 +924,48 @@ const mockData = [
   },
 ]
 
+const formatDate = (dateString: string) => {
+  const date = new Date(dateString)
+  const day = date.getDate()
+  const month = date.toLocaleString("default", { month: "long" })
+  const year = date.getFullYear()
+
+  const getOrdinalSuffix = (day: number) => {
+    if (day > 3 && day < 21) return "th"
+    switch (day % 10) {
+      case 1:
+        return "st"
+      case 2:
+        return "nd"
+      case 3:
+        return "rd"
+      default:
+        return "th"
+    }
+  }
+
+  return `${day}${getOrdinalSuffix(day)} ${month} ${year}`
+}
+
 const columnHelper = createColumnHelper()
 
-const Page = () => {
+export default function ProjectManagement() {
   const [selectedIssue, setSelectedIssue] = useState(null)
-  const [isEditing, setIsEditing] = useState(false)
   const [editedIssue, setEditedIssue] = useState(null)
+  const [isEditing, setIsEditing] = useState(false)
   const [globalFilter, setGlobalFilter] = useState("")
+  const [searchInput, setSearchInput] = useState("")
   const [sorting, setSorting] = useState([])
   const [columnFilters, setColumnFilters] = useState([])
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
   const [viewMode, setViewMode] = useState("table") // 'table' or 'grid'
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setGlobalFilter(searchInput)
+    }, 300)
+
+    return () => clearTimeout(timer)
+  }, [searchInput])
 
   const columns = useMemo(
     () => [
@@ -1085,7 +1122,7 @@ const Page = () => {
             )}
           </Button>
         ),
-        cell: ({ row }) => <span className="text-sm text-gray-600">{row.original.dateCreated}</span>,
+        cell: ({ row }) => <span className="text-sm text-gray-600">{formatDate(row.original.dateCreated)}</span>,
       }),
       columnHelper.accessor("lastUpdated", {
         header: ({ column }) => (
@@ -1104,7 +1141,7 @@ const Page = () => {
             )}
           </Button>
         ),
-        cell: ({ row }) => <span className="text-sm text-gray-600">{row.original.lastUpdated}</span>,
+        cell: ({ row }) => <span className="text-sm text-gray-600">{formatDate(row.original.lastUpdated)}</span>,
       }),
     ],
     [],
@@ -1134,7 +1171,6 @@ const Page = () => {
   }
 
   const handleSaveEdit = () => {
-    // In a real app, you would save to backend here
     setSelectedIssue(editedIssue)
     setIsEditing(false)
   }
@@ -1145,6 +1181,7 @@ const Page = () => {
   }
 
   const clearSearch = () => {
+    setSearchInput("")
     setGlobalFilter("")
   }
 
@@ -1224,7 +1261,7 @@ const Page = () => {
 
             <div className="mt-3 pt-3 border-t border-gray-100">
               <div className="flex justify-between text-xs text-gray-500">
-                <span>Created: {row.original.dateCreated}</span>
+                Created: {formatDate(row.original.dateCreated)}
                 <span>Updated: {row.original.lastUpdated}</span>
               </div>
             </div>
@@ -1235,166 +1272,133 @@ const Page = () => {
   )
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-cyan-400 via-blue-500 to-blue-600 relative overflow-hidden">
-      {/* Background Image */}
-      <div
-        className="absolute inset-0 opacity-30"
-        style={{
-          backgroundImage: `url('/images/background.png')`,
-          backgroundSize: "cover",
-          backgroundPosition: "center",
-          backgroundRepeat: "no-repeat",
-        }}
-      />
+    <SidebarProvider defaultOpen={true}>
+      <div className="min-h-screen bg-gradient-to-br from-cyan-400 via-blue-500 to-blue-600 relative overflow-hidden">
+        {/* Background Image */}
+        <div
+          className="absolute inset-0 opacity-30"
+          style={{
+            backgroundImage: `url('/images/background.png')`,
+            backgroundSize: "cover",
+            backgroundPosition: "center",
+            backgroundRepeat: "no-repeat",
+          }}
+        />
 
-      <div className="relative z-10 flex h-screen">
-        {/* Sidebar */}
-        <motion.div
-          className="bg-white/95 backdrop-blur-sm border-r border-gray-200 flex flex-col"
-          animate={{ width: sidebarCollapsed ? 60 : 280 }}
-          transition={{ duration: 0.3, ease: "easeInOut" }}
-        >
-          {/* Sidebar Header */}
-          <div className="p-4 border-b border-gray-200 flex items-center justify-between">
-            {!sidebarCollapsed && (
-              <motion.div
-                className="flex items-center gap-2"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.1 }}
-              >
+        <div className="relative z-10 flex h-screen">
+          <Sidebar className="bg-white/95 backdrop-blur-sm border-r border-gray-200" collapsible="icon">
+            <SidebarHeader className="p-4 border-b border-gray-200">
+              <div className="flex items-center gap-2 group-data-[collapsible=icon]:justify-center">
                 <div className="w-6 h-6 bg-black rounded flex items-center justify-center">
                   <span className="text-white text-xs font-bold">R</span>
                 </div>
-                <span className="font-semibold text-gray-900">Realm</span>
-              </motion.div>
-            )}
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
-              className="p-1 h-auto"
-            >
-              {sidebarCollapsed ? <Menu className="h-4 w-4" /> : <Minimize2 className="h-4 w-4" />}
-            </Button>
-          </div>
+                <span className="font-semibold text-gray-900 group-data-[collapsible=icon]:hidden">Realm</span>
+              </div>
+            </SidebarHeader>
 
-          {/* Navigation */}
-          <div className="flex-1 p-4 space-y-1">
-            {[
-              { icon: Search, label: "AI assistant", active: false },
-              { icon: Bell, label: "Inbox", active: false },
-              { icon: User, label: "Assigned to me", active: false },
-              { icon: XCircle, label: "Unassigned", active: false },
-            ].map((item, index) => (
-              <motion.div
-                key={item.label}
-                className={`flex items-center gap-3 px-3 py-2 rounded-md cursor-pointer transition-colors ${
-                  item.active ? "bg-gray-100 text-gray-900" : "text-gray-600 hover:bg-gray-50"
-                }`}
-                whileHover={{ x: 2 }}
-                title={sidebarCollapsed ? item.label : undefined}
-              >
-                <item.icon className="h-4 w-4 flex-shrink-0" />
-                {!sidebarCollapsed && (
-                  <motion.span
-                    className="text-sm"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ delay: 0.1 }}
-                  >
-                    {item.label}
-                  </motion.span>
-                )}
-              </motion.div>
-            ))}
+            <SidebarContent>
+              <SidebarGroup>
+                <SidebarGroupContent>
+                  <SidebarMenu>
+                    <SidebarMenuItem>
+                      <SidebarMenuButton tooltip="AI assistant">
+                        <Search className="h-4 w-4" />
+                        <span>AI assistant</span>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                    <SidebarMenuItem>
+                      <SidebarMenuButton tooltip="Inbox">
+                        <Bell className="h-4 w-4" />
+                        <span>Inbox</span>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                    <SidebarMenuItem>
+                      <SidebarMenuButton tooltip="Assigned to me">
+                        <User className="h-4 w-4" />
+                        <span>Assigned to me</span>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                    <SidebarMenuItem>
+                      <SidebarMenuButton tooltip="Unassigned">
+                        <XCircle className="h-4 w-4" />
+                        <span>Unassigned</span>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  </SidebarMenu>
+                </SidebarGroupContent>
+              </SidebarGroup>
 
-            {!sidebarCollapsed && (
-              <motion.div
-                className="pt-4"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.2 }}
-              >
-                <div className="text-xs font-medium text-gray-500 uppercase tracking-wider mb-2">Workspaces</div>
-                <div className="space-y-1">
-                  <div className="flex items-center gap-3 px-3 py-2 rounded-md text-gray-600 hover:bg-gray-50 cursor-pointer">
-                    <LayoutGrid className="h-4 w-4" />
-                    <span className="text-sm">Projects</span>
-                  </div>
-                  <div className="flex items-center gap-3 px-3 py-2 rounded-md text-gray-600 hover:bg-gray-50 cursor-pointer">
-                    <User className="h-4 w-4" />
-                    <span className="text-sm">Teams</span>
-                  </div>
-                </div>
-              </motion.div>
-            )}
+              <SidebarGroup>
+                <SidebarGroupLabel>Workspaces</SidebarGroupLabel>
+                <SidebarGroupContent>
+                  <SidebarMenu>
+                    <SidebarMenuItem>
+                      <SidebarMenuButton tooltip="Projects">
+                        <LayoutGrid className="h-4 w-4" />
+                        <span>Projects</span>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                    <SidebarMenuItem>
+                      <SidebarMenuButton tooltip="Teams">
+                        <Users className="h-4 w-4" />
+                        <span>Teams</span>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  </SidebarMenu>
+                </SidebarGroupContent>
+              </SidebarGroup>
 
-            {!sidebarCollapsed && (
-              <motion.div
-                className="pt-4"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.3 }}
-              >
-                <div className="text-xs font-medium text-gray-500 uppercase tracking-wider mb-2">Teams</div>
-                <div className="space-y-1">
-                  <div className="flex items-center gap-3 px-3 py-2 rounded-md bg-gray-100 text-gray-900 cursor-pointer">
-                    <div className="w-4 h-4 bg-green-500 rounded flex items-center justify-center">
-                      <span className="text-white text-xs">R</span>
-                    </div>
-                    <span className="text-sm">Realm Dev</span>
-                    <ChevronDown className="h-3 w-3 ml-auto" />
-                  </div>
-                  <div className="ml-7 space-y-1">
-                    <div className="flex items-center gap-3 px-3 py-1 rounded-md text-gray-600 hover:bg-gray-50 cursor-pointer">
-                      <LayoutGrid className="h-3 w-3" />
-                      <span className="text-sm">Projects</span>
-                    </div>
-                    <div className="flex items-center gap-3 px-3 py-1 rounded-md text-gray-600 hover:bg-gray-50 cursor-pointer">
-                      <XCircle className="h-3 w-3" />
-                      <span className="text-sm">Issues</span>
-                    </div>
-                  </div>
-                </div>
-              </motion.div>
-            )}
-          </div>
+              <SidebarGroup>
+                <SidebarGroupLabel>More</SidebarGroupLabel>
 
-          {/* Sidebar Footer */}
-          <div className="p-4 border-t border-gray-200 space-y-1">
-            {[
-              { icon: HelpCircle, label: "Help center" },
-              { icon: Upload, label: "Import issues" },
-              { icon: Settings, label: "Settings" },
-            ].map((item) => (
-              <motion.div
-                key={item.label}
-                className="flex items-center gap-3 px-3 py-2 rounded-md text-gray-600 hover:bg-gray-50 cursor-pointer"
-                whileHover={{ x: 2 }}
-                title={sidebarCollapsed ? item.label : undefined}
-              >
-                <item.icon className="h-4 w-4 flex-shrink-0" />
-                {!sidebarCollapsed && (
-                  <motion.span
-                    className="text-sm"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ delay: 0.1 }}
-                  >
-                    {item.label}
-                  </motion.span>
-                )}
-              </motion.div>
-            ))}
+                <SidebarGroupContent>
+                  <SidebarMenu>
+                    <SidebarMenuItem>
+                      <SidebarMenuButton tooltip="Help center">
+                        <HelpCircle className="h-4 w-4" />
+                        <span>Help center</span>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                    <SidebarMenuItem>
+                      <SidebarMenuButton tooltip="Import issues">
+                        <Upload className="h-4 w-4" />
+                        <span>Import issues</span>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                    <SidebarMenuItem>
+                      <SidebarMenuButton tooltip="Settings">
+                        <Settings className="h-4 w-4" />
+                        <span>Settings</span>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  </SidebarMenu>
+                </SidebarGroupContent>
+              </SidebarGroup>
+            </SidebarContent>
 
-            {!sidebarCollapsed && (
-              <motion.div
-                className="flex items-center gap-3 px-3 py-2 mt-4"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.4 }}
-              >
+            <SidebarFooter className="p-4 border-t border-gray-200">
+              <SidebarMenu>
+                <SidebarMenuItem>
+                  <SidebarMenuButton tooltip="Help center">
+                    <HelpCircle className="h-4 w-4" />
+                    <span>Help center</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+                <SidebarMenuItem>
+                  <SidebarMenuButton tooltip="Import issues">
+                    <Upload className="h-4 w-4" />
+                    <span>Import issues</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+                <SidebarMenuItem>
+                  <SidebarMenuButton tooltip="Settings">
+                    <Settings className="h-4 w-4" />
+                    <span>Settings</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              </SidebarMenu>
+
+              <div className="flex items-center gap-3 px-3 py-2 mt-4 group-data-[collapsible=icon]:justify-center">
                 <Avatar className="h-8 w-8">
                   <AvatarImage
                     src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face"
@@ -1402,160 +1406,159 @@ const Page = () => {
                   />
                   <AvatarFallback>RG</AvatarFallback>
                 </Avatar>
-                <div className="flex-1 min-w-0">
+                <div className="flex-1 min-w-0 group-data-[collapsible=icon]:hidden">
                   <div className="text-sm font-medium text-gray-900 truncate">Rohit Gupta</div>
                   <div className="text-xs text-gray-500">Developer</div>
                 </div>
-              </motion.div>
-            )}
-          </div>
-        </motion.div>
+              </div>
+            </SidebarFooter>
+          </Sidebar>
 
-        {/* Main Content */}
-        <div className="flex-1 flex flex-col bg-white/95 backdrop-blur-sm">
-          {/* Top Navigation */}
-          <div className="border-b border-gray-200 bg-white/80 backdrop-blur-sm">
-            <div className="flex items-center justify-between px-6 py-3">
-              <div className="flex items-center gap-4">
-                <div className="flex items-center gap-2 text-sm text-gray-600">
-                  <div className="w-4 h-4 bg-green-500 rounded flex items-center justify-center">
-                    <span className="text-white text-xs">R</span>
+          <div className="flex-1 flex flex-col bg-white/90 backdrop-blur-sm overflow-hidden">
+            <div className="border-b border-gray-200 bg-white/50 backdrop-blur-sm">
+              <div className="flex items-center justify-between px-6 py-4">
+                <div className="flex items-center gap-4">
+                  <SidebarTrigger className="h-8 w-8 p-1.5 hover:bg-gray-100 rounded-md transition-colors" />
+                  <div className="flex items-center gap-2 text-sm text-gray-600">
+                    <div className="w-4 h-4 bg-green-500 rounded flex items-center justify-center">
+                      <span className="text-white text-xs">R</span>
+                    </div>
+                    <span>Realm Dev</span>
+                    <span>/</span>
+                    <LayoutGrid className="h-4 w-4" />
+                    <span>Projects</span>
+                    <span>/</span>
+                    <span className="text-gray-400">Overview</span>
+                    <span>/</span>
+                    <XCircle className="h-4 w-4" />
+                    <span className="text-gray-900 font-medium">Issues</span>
                   </div>
-                  <span>Realm Dev</span>
-                  <ChevronRight className="h-3 w-3" />
-                  <span className="text-gray-900 font-medium">Projects</span>
-                  <ChevronRight className="h-3 w-3" />
-                  <span className="text-gray-500">Overview</span>
-                  <ChevronRight className="h-3 w-3" />
-                  <span className="text-gray-500">Issues</span>
+                </div>
+
+                <div className="flex items-center gap-3">
+                  <Button variant="ghost" size="sm">
+                    <span className="text-sm">Share</span>
+                  </Button>
+                  <Avatar className="h-6 w-6">
+                    <AvatarImage
+                      src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face"
+                      alt="User"
+                    />
+                    <AvatarFallback>RG</AvatarFallback>
+                  </Avatar>
                 </div>
               </div>
-              <div className="flex items-center gap-3">
-                <Button variant="ghost" size="sm">
-                  <Share className="h-4 w-4 mr-2" />
-                  Share
-                </Button>
-                <Button variant="ghost" size="sm">
-                  <Bell className="h-4 w-4" />
-                </Button>
-                <Avatar className="h-8 w-8">
-                  <AvatarImage
-                    src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face"
-                    alt="Rohit Gupta"
-                  />
-                  <AvatarFallback>RG</AvatarFallback>
-                </Avatar>
-              </div>
-            </div>
-          </div>
 
-          {/* Content Header */}
-          <div className="border-b border-gray-200 bg-white/80 backdrop-blur-sm">
-            <div className="flex items-center justify-between px-6 py-4">
-              <div className="flex items-center gap-4">
-                <div className="relative">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
-                  <Input
-                    placeholder="Search issues..."
-                    value={globalFilter}
-                    onChange={(e) => setGlobalFilter(e.target.value)}
-                    className="pl-10 pr-10 w-80"
-                  />
-                  {globalFilter && (
+              {/* Controls */}
+              <div className="flex items-center justify-between px-6 py-3 border-t border-gray-100">
+                <div className="flex items-center gap-4">
+                  <div className="relative">
+                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+                    <Input
+                      placeholder="Search issues..."
+                      value={searchInput}
+                      onChange={(e) => setSearchInput(e.target.value)}
+                      className="pl-10 pr-10 w-80 bg-white/80"
+                    />
+                    {searchInput && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={clearSearch}
+                        className="absolute right-1 top-1/2 transform -translate-y-1/2 h-6 w-6 p-0"
+                      >
+                        <X className="h-3 w-3" />
+                      </Button>
+                    )}
+                  </div>
+                  <Button variant="outline" size="sm">
+                    <Filter className="h-4 w-4 mr-2" />
+                    Filter
+                  </Button>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <div className="flex items-center border border-gray-200 rounded-md bg-white/80">
                     <Button
-                      variant="ghost"
+                      variant={viewMode === "table" ? "default" : "ghost"}
                       size="sm"
-                      onClick={clearSearch}
-                      className="absolute right-1 top-1/2 transform -translate-y-1/2 h-6 w-6 p-0"
+                      onClick={() => setViewMode("table")}
+                      className="rounded-r-none"
                     >
-                      <X className="h-3 w-3" />
+                      <Table className="h-4 w-4" />
                     </Button>
-                  )}
-                </div>
-                <Button variant="outline" size="sm">
-                  <Filter className="h-4 w-4 mr-2" />
-                  Filter
-                </Button>
-              </div>
-              <div className="flex items-center gap-2">
-                <div className="flex items-center border border-gray-200 rounded-md">
-                  <Button
-                    variant={viewMode === "table" ? "default" : "ghost"}
-                    size="sm"
-                    onClick={() => setViewMode("table")}
-                    className="rounded-r-none"
-                  >
-                    <List className="h-4 w-4" />
-                  </Button>
-                  <Button
-                    variant={viewMode === "grid" ? "default" : "ghost"}
-                    size="sm"
-                    onClick={() => setViewMode("grid")}
-                    className="rounded-l-none"
-                  >
-                    <Grid3X3 className="h-4 w-4" />
+                    <Button
+                      variant={viewMode === "grid" ? "default" : "ghost"}
+                      size="sm"
+                      onClick={() => setViewMode("grid")}
+                      className="rounded-l-none"
+                    >
+                      <LayoutGrid className="h-4 w-4" />
+                    </Button>
+                  </div>
+                  <Button variant="outline" size="sm">
+                    <LayoutGrid className="h-4 w-4 mr-2" />
+                    Display
                   </Button>
                 </div>
-                <Button variant="outline" size="sm">
-                  <LayoutGrid className="h-4 w-4 mr-2" />
-                  Display
-                </Button>
               </div>
             </div>
-          </div>
 
-          {/* Table Content */}
-          <div className="flex-1 overflow-auto">
-            {viewMode === "table" ? (
-              <motion.div
-                className="overflow-x-auto"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ duration: 0.3 }}
-              >
-                <table className="w-full">
-                  <thead className="bg-gray-50/80 backdrop-blur-sm sticky top-0">
-                    {table.getHeaderGroups().map((headerGroup) => (
-                      <tr key={headerGroup.id}>
-                        {headerGroup.headers.map((header) => (
-                          <th
-                            key={header.id}
-                            className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                          >
-                            {header.isPlaceholder
-                              ? null
-                              : flexRender(header.column.columnDef.header, header.getContext())}
-                          </th>
-                        ))}
-                      </tr>
-                    ))}
-                  </thead>
-                  <tbody className="bg-white/50 backdrop-blur-sm divide-y divide-gray-200">
-                    <AnimatePresence>
-                      {table.getRowModel().rows.map((row, index) => (
-                        <motion.tr
-                          key={row.id}
-                          initial={{ opacity: 0, y: 20 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={{ opacity: 0, y: -20 }}
-                          transition={{ duration: 0.2, delay: index * 0.01 }}
-                          className="hover:bg-white/80 cursor-pointer transition-colors"
-                          onClick={() => handleRowClick(row.original)}
-                        >
-                          {row.getVisibleCells().map((cell) => (
-                            <td key={cell.id} className="px-6 py-4 whitespace-nowrap">
-                              {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                            </td>
+            {/* Content */}
+            <div className="flex-1 overflow-auto">
+              {viewMode === "table" ? (
+                <motion.div
+                  className="p-6"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: 0.3 }}
+                >
+                  <div className="bg-white/80 backdrop-blur-sm rounded-lg border border-gray-200 overflow-hidden">
+                    <table className="w-full">
+                      <thead className="bg-gray-50/80 border-b border-gray-200">
+                        <tr>
+                          {table.getHeaderGroups().map((headerGroup) =>
+                            headerGroup.headers.map((header) => (
+                              <th
+                                key={header.id}
+                                className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                              >
+                                {header.isPlaceholder ? null : (
+                                  <div>{header.column.columnDef.header(header.getContext())}</div>
+                                )}
+                              </th>
+                            )),
+                          )}
+                        </tr>
+                      </thead>
+                      <tbody className="bg-white/60 divide-y divide-gray-200">
+                        <AnimatePresence>
+                          {table.getRowModel().rows.map((row, index) => (
+                            <motion.tr
+                              key={row.original.id}
+                              initial={{ opacity: 0, y: 20 }}
+                              animate={{ opacity: 1, y: 0 }}
+                              exit={{ opacity: 0, y: -20 }}
+                              transition={{ duration: 0.2, delay: index * 0.01 }}
+                              className="hover:bg-gray-50/80 cursor-pointer transition-colors"
+                              onClick={() => handleRowClick(row.original)}
+                            >
+                              {row.getVisibleCells().map((cell) => (
+                                <td key={cell.id} className="px-6 py-4 whitespace-nowrap">
+                                  {cell.column.columnDef.cell(cell.getContext())}
+                                </td>
+                              ))}
+                            </motion.tr>
                           ))}
-                        </motion.tr>
-                      ))}
-                    </AnimatePresence>
-                  </tbody>
-                </table>
-              </motion.div>
-            ) : (
-              <GridView />
-            )}
+                        </AnimatePresence>
+                      </tbody>
+                    </table>
+                  </div>
+                </motion.div>
+              ) : (
+                <GridView />
+              )}
+            </div>
           </div>
         </div>
 
@@ -1563,22 +1566,19 @@ const Page = () => {
         <AnimatePresence>
           {selectedIssue && (
             <>
-              {/* Backdrop */}
               <motion.div
+                className="fixed inset-0 bg-black/20 backdrop-blur-sm z-40"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                className="fixed inset-0 bg-black/20 z-40"
                 onClick={() => setSelectedIssue(null)}
               />
-
-              {/* Sheet */}
               <motion.div
+                className="fixed right-0 top-0 h-full w-96 bg-white shadow-2xl z-50 overflow-y-auto"
                 initial={{ x: "100%" }}
                 animate={{ x: 0 }}
                 exit={{ x: "100%" }}
                 transition={{ type: "spring", damping: 25, stiffness: 200 }}
-                className="fixed right-0 top-0 h-full w-96 bg-white shadow-2xl z-50 flex flex-col"
               >
                 {/* Sheet Header */}
                 <div className="border-b border-gray-200 p-6">
@@ -1730,17 +1730,11 @@ const Page = () => {
                   <div className="grid grid-cols-2 gap-4">
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-2">Created</label>
-                      <div className="flex items-center gap-2 text-sm text-gray-600">
-                        <Calendar className="h-4 w-4" />
-                        {selectedIssue.dateCreated}
-                      </div>
+                      <p className="text-sm text-gray-600">{formatDate(selectedIssue.dateCreated)}</p>
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-2">Updated</label>
-                      <div className="flex items-center gap-2 text-sm text-gray-600">
-                        <Clock className="h-4 w-4" />
-                        {selectedIssue.lastUpdated}
-                      </div>
+                      <p className="text-sm text-gray-600">{formatDate(selectedIssue.lastUpdated)}</p>
                     </div>
                   </div>
 
@@ -1786,8 +1780,6 @@ const Page = () => {
           )}
         </AnimatePresence>
       </div>
-    </div>
+    </SidebarProvider>
   )
 }
-
-export default Page
