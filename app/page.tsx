@@ -28,7 +28,6 @@ import {
   HelpCircle,
   Upload,
   Settings,
-  ChevronDown,
   Users,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -47,9 +46,6 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-  SidebarMenuSub,
-  SidebarMenuSubButton,
-  SidebarMenuSubItem,
   SidebarProvider,
   SidebarTrigger,
 } from "@/components/ui/sidebar"
@@ -1353,31 +1349,27 @@ export default function ProjectManagement() {
               </SidebarGroup>
 
               <SidebarGroup>
-                <SidebarGroupLabel>Teams</SidebarGroupLabel>
+                <SidebarGroupLabel>More</SidebarGroupLabel>
+
                 <SidebarGroupContent>
                   <SidebarMenu>
                     <SidebarMenuItem>
-                      <SidebarMenuButton tooltip="Realm Dev">
-                        <div className="w-4 h-4 bg-green-500 rounded flex items-center justify-center">
-                          <span className="text-white text-xs">R</span>
-                        </div>
-                        <span>Realm Dev</span>
-                        <ChevronDown className="ml-auto h-4 w-4 group-data-[collapsible=icon]:hidden" />
+                      <SidebarMenuButton tooltip="Help center">
+                        <HelpCircle className="h-4 w-4" />
+                        <span>Help center</span>
                       </SidebarMenuButton>
-                      <SidebarMenuSub>
-                        <SidebarMenuSubItem>
-                          <SidebarMenuSubButton tooltip="Projects">
-                            <LayoutGrid className="h-3 w-3" />
-                            <span>Projects</span>
-                          </SidebarMenuSubButton>
-                        </SidebarMenuSubItem>
-                        <SidebarMenuSubItem>
-                          <SidebarMenuSubButton tooltip="Issues">
-                            <XCircle className="h-3 w-3" />
-                            <span>Issues</span>
-                          </SidebarMenuSubButton>
-                        </SidebarMenuSubItem>
-                      </SidebarMenuSub>
+                    </SidebarMenuItem>
+                    <SidebarMenuItem>
+                      <SidebarMenuButton tooltip="Import issues">
+                        <Upload className="h-4 w-4" />
+                        <span>Import issues</span>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                    <SidebarMenuItem>
+                      <SidebarMenuButton tooltip="Settings">
+                        <Settings className="h-4 w-4" />
+                        <span>Settings</span>
+                      </SidebarMenuButton>
                     </SidebarMenuItem>
                   </SidebarMenu>
                 </SidebarGroupContent>
