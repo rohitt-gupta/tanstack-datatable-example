@@ -29,6 +29,7 @@ import {
   Upload,
   Settings,
   ChevronDown,
+  Users,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -1275,7 +1276,7 @@ export default function ProjectManagement() {
   )
 
   return (
-    <SidebarProvider defaultOpen={true} variant="sidebar">
+    <SidebarProvider defaultOpen={true}>
       <div className="min-h-screen bg-gradient-to-br from-cyan-400 via-blue-500 to-blue-600 relative overflow-hidden">
         {/* Background Image */}
         <div
@@ -1291,11 +1292,11 @@ export default function ProjectManagement() {
         <div className="relative z-10 flex h-screen">
           <Sidebar className="bg-white/95 backdrop-blur-sm border-r border-gray-200" collapsible="icon">
             <SidebarHeader className="p-4 border-b border-gray-200">
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 group-data-[collapsible=icon]:justify-center">
                 <div className="w-6 h-6 bg-black rounded flex items-center justify-center">
                   <span className="text-white text-xs font-bold">R</span>
                 </div>
-                <span className="font-semibold text-gray-900">Realm</span>
+                <span className="font-semibold text-gray-900 group-data-[collapsible=icon]:hidden">Realm</span>
               </div>
             </SidebarHeader>
 
@@ -1343,7 +1344,7 @@ export default function ProjectManagement() {
                     </SidebarMenuItem>
                     <SidebarMenuItem>
                       <SidebarMenuButton tooltip="Teams">
-                        <User className="h-4 w-4" />
+                        <Users className="h-4 w-4" />
                         <span>Teams</span>
                       </SidebarMenuButton>
                     </SidebarMenuItem>
@@ -1361,7 +1362,7 @@ export default function ProjectManagement() {
                           <span className="text-white text-xs">R</span>
                         </div>
                         <span>Realm Dev</span>
-                        <ChevronDown className="ml-auto h-4 w-4" />
+                        <ChevronDown className="ml-auto h-4 w-4 group-data-[collapsible=icon]:hidden" />
                       </SidebarMenuButton>
                       <SidebarMenuSub>
                         <SidebarMenuSubItem>
@@ -1421,13 +1422,12 @@ export default function ProjectManagement() {
             </SidebarFooter>
           </Sidebar>
 
-          {/* Main Content */}
-          <div className="flex-1 flex flex-col bg-white/90 backdrop-blur-sm">
+          <div className="flex-1 flex flex-col bg-white/90 backdrop-blur-sm overflow-hidden">
             {/* Header */}
             <div className="border-b border-gray-200 bg-white/50 backdrop-blur-sm">
               <div className="flex items-center justify-between px-6 py-4">
                 <div className="flex items-center gap-4">
-                  <SidebarTrigger />
+                  <SidebarTrigger className="lg:hidden" />
                   <div className="flex items-center gap-2 text-sm text-gray-600">
                     <div className="w-4 h-4 bg-green-500 rounded flex items-center justify-center">
                       <span className="text-white text-xs">R</span>
