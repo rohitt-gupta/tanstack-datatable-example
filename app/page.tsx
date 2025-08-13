@@ -91,23 +91,12 @@ export default function ProjectManagement() {
 	};
 
 	return (
-		<SidebarProvider defaultOpen={true}>
-			<div className='min-h-screen bg-gradient-to-br from-cyan-400 via-blue-500 to-blue-600 relative overflow-hidden'>
-				{/* Background Image */}
-				<div
-					className='absolute inset-0 opacity-30'
-					style={{
-						backgroundImage: `url('/images/background.png')`,
-						backgroundSize: "cover",
-						backgroundPosition: "center",
-						backgroundRepeat: "no-repeat",
-					}}
-				/>
-
-				<div className='relative z-10 flex h-screen'>
+		<SidebarProvider defaultOpen={true} className='bg-blue-800'>
+			<div className='min-h-screen w-full bg-gradient-to-br from-cyan-400 via-blue-500 to-blue-600 relative overflow-hidden '>
+				<div className='relative z-10 flex h-screen bg-yellow-600'>
 					<ProjectSidebar />
 
-					<div className='flex-1 flex flex-col bg-white/90 backdrop-blur-sm overflow-hidden'>
+					<div className='flex-1 flex w-full flex-col bg-white/90 backdrop-blur-sm overflow-hidden'>
 						<div className='border-b border-gray-200 bg-white/50 backdrop-blur-sm'>
 							<div className='flex items-center justify-between px-6 py-4'>
 								<div className='flex items-center gap-4'>
