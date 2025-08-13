@@ -29,6 +29,7 @@ import {
   Upload,
   Settings,
   ChevronDown,
+  Users,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -51,7 +52,6 @@ import {
   SidebarMenuSubItem,
   SidebarProvider,
   SidebarTrigger,
-  SidebarInset,
 } from "@/components/ui/sidebar"
 
 // Mock data with realistic project management tasks
@@ -1276,7 +1276,7 @@ export default function ProjectManagement() {
   )
 
   return (
-    <SidebarProvider defaultOpen={true} variant="sidebar">
+    <SidebarProvider defaultOpen={true}>
       <div className="min-h-screen bg-gradient-to-br from-cyan-400 via-blue-500 to-blue-600 relative overflow-hidden">
         {/* Background Image */}
         <div
@@ -1344,7 +1344,7 @@ export default function ProjectManagement() {
                     </SidebarMenuItem>
                     <SidebarMenuItem>
                       <SidebarMenuButton tooltip="Teams">
-                        <User className="h-4 w-4" />
+                        <Users className="h-4 w-4" />
                         <span>Teams</span>
                       </SidebarMenuButton>
                     </SidebarMenuItem>
@@ -1357,14 +1357,14 @@ export default function ProjectManagement() {
                 <SidebarGroupContent>
                   <SidebarMenu>
                     <SidebarMenuItem>
-                      <SidebarMenuButton tooltip="Realm Dev" className="group-data-[collapsible=icon]:justify-center">
+                      <SidebarMenuButton tooltip="Realm Dev">
                         <div className="w-4 h-4 bg-green-500 rounded flex items-center justify-center">
                           <span className="text-white text-xs">R</span>
                         </div>
-                        <span className="group-data-[collapsible=icon]:hidden">Realm Dev</span>
+                        <span>Realm Dev</span>
                         <ChevronDown className="ml-auto h-4 w-4 group-data-[collapsible=icon]:hidden" />
                       </SidebarMenuButton>
-                      <SidebarMenuSub className="group-data-[collapsible=icon]:hidden">
+                      <SidebarMenuSub>
                         <SidebarMenuSubItem>
                           <SidebarMenuSubButton tooltip="Projects">
                             <LayoutGrid className="h-3 w-3" />
@@ -1422,12 +1422,11 @@ export default function ProjectManagement() {
             </SidebarFooter>
           </Sidebar>
 
-          <SidebarInset className="flex-1 flex flex-col bg-white/90 backdrop-blur-sm">
-            {/* Header */}
+          <div className="flex-1 flex flex-col bg-white/90 backdrop-blur-sm overflow-hidden">
             <div className="border-b border-gray-200 bg-white/50 backdrop-blur-sm">
               <div className="flex items-center justify-between px-6 py-4">
                 <div className="flex items-center gap-4">
-                  <SidebarTrigger />
+                  <SidebarTrigger className="h-8 w-8 p-1.5 hover:bg-gray-100 rounded-md transition-colors" />
                   <div className="flex items-center gap-2 text-sm text-gray-600">
                     <div className="w-4 h-4 bg-green-500 rounded flex items-center justify-center">
                       <span className="text-white text-xs">R</span>
@@ -1568,8 +1567,8 @@ export default function ProjectManagement() {
                 <GridView />
               )}
             </div>
-          </SidebarInset>
-        </SidebarProvider>
+          </div>
+        </div>
 
         {/* Issue Detail Sheet */}
         <AnimatePresence>
