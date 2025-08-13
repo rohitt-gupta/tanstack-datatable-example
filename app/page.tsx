@@ -1275,7 +1275,7 @@ export default function ProjectManagement() {
   )
 
   return (
-    <SidebarProvider>
+    <SidebarProvider defaultOpen={true} variant="sidebar">
       <div className="min-h-screen bg-gradient-to-br from-cyan-400 via-blue-500 to-blue-600 relative overflow-hidden">
         {/* Background Image */}
         <div
@@ -1289,7 +1289,7 @@ export default function ProjectManagement() {
         />
 
         <div className="relative z-10 flex h-screen">
-          <Sidebar className="bg-white/95 backdrop-blur-sm border-r border-gray-200">
+          <Sidebar className="bg-white/95 backdrop-blur-sm border-r border-gray-200" collapsible="icon">
             <SidebarHeader className="p-4 border-b border-gray-200">
               <div className="flex items-center gap-2">
                 <div className="w-6 h-6 bg-black rounded flex items-center justify-center">
@@ -1304,25 +1304,25 @@ export default function ProjectManagement() {
                 <SidebarGroupContent>
                   <SidebarMenu>
                     <SidebarMenuItem>
-                      <SidebarMenuButton>
+                      <SidebarMenuButton tooltip="AI assistant">
                         <Search className="h-4 w-4" />
                         <span>AI assistant</span>
                       </SidebarMenuButton>
                     </SidebarMenuItem>
                     <SidebarMenuItem>
-                      <SidebarMenuButton>
+                      <SidebarMenuButton tooltip="Inbox">
                         <Bell className="h-4 w-4" />
                         <span>Inbox</span>
                       </SidebarMenuButton>
                     </SidebarMenuItem>
                     <SidebarMenuItem>
-                      <SidebarMenuButton>
+                      <SidebarMenuButton tooltip="Assigned to me">
                         <User className="h-4 w-4" />
                         <span>Assigned to me</span>
                       </SidebarMenuButton>
                     </SidebarMenuItem>
                     <SidebarMenuItem>
-                      <SidebarMenuButton>
+                      <SidebarMenuButton tooltip="Unassigned">
                         <XCircle className="h-4 w-4" />
                         <span>Unassigned</span>
                       </SidebarMenuButton>
@@ -1336,13 +1336,13 @@ export default function ProjectManagement() {
                 <SidebarGroupContent>
                   <SidebarMenu>
                     <SidebarMenuItem>
-                      <SidebarMenuButton>
+                      <SidebarMenuButton tooltip="Projects">
                         <LayoutGrid className="h-4 w-4" />
                         <span>Projects</span>
                       </SidebarMenuButton>
                     </SidebarMenuItem>
                     <SidebarMenuItem>
-                      <SidebarMenuButton>
+                      <SidebarMenuButton tooltip="Teams">
                         <User className="h-4 w-4" />
                         <span>Teams</span>
                       </SidebarMenuButton>
@@ -1356,7 +1356,7 @@ export default function ProjectManagement() {
                 <SidebarGroupContent>
                   <SidebarMenu>
                     <SidebarMenuItem>
-                      <SidebarMenuButton>
+                      <SidebarMenuButton tooltip="Realm Dev">
                         <div className="w-4 h-4 bg-green-500 rounded flex items-center justify-center">
                           <span className="text-white text-xs">R</span>
                         </div>
@@ -1365,13 +1365,13 @@ export default function ProjectManagement() {
                       </SidebarMenuButton>
                       <SidebarMenuSub>
                         <SidebarMenuSubItem>
-                          <SidebarMenuSubButton>
+                          <SidebarMenuSubButton tooltip="Projects">
                             <LayoutGrid className="h-3 w-3" />
                             <span>Projects</span>
                           </SidebarMenuSubButton>
                         </SidebarMenuSubItem>
                         <SidebarMenuSubItem>
-                          <SidebarMenuSubButton>
+                          <SidebarMenuSubButton tooltip="Issues">
                             <XCircle className="h-3 w-3" />
                             <span>Issues</span>
                           </SidebarMenuSubButton>
@@ -1386,26 +1386,26 @@ export default function ProjectManagement() {
             <SidebarFooter className="p-4 border-t border-gray-200">
               <SidebarMenu>
                 <SidebarMenuItem>
-                  <SidebarMenuButton>
+                  <SidebarMenuButton tooltip="Help center">
                     <HelpCircle className="h-4 w-4" />
                     <span>Help center</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
                 <SidebarMenuItem>
-                  <SidebarMenuButton>
+                  <SidebarMenuButton tooltip="Import issues">
                     <Upload className="h-4 w-4" />
                     <span>Import issues</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
                 <SidebarMenuItem>
-                  <SidebarMenuButton>
+                  <SidebarMenuButton tooltip="Settings">
                     <Settings className="h-4 w-4" />
                     <span>Settings</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               </SidebarMenu>
 
-              <div className="flex items-center gap-3 px-3 py-2 mt-4">
+              <div className="flex items-center gap-3 px-3 py-2 mt-4 group-data-[collapsible=icon]:justify-center">
                 <Avatar className="h-8 w-8">
                   <AvatarImage
                     src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face"
@@ -1413,7 +1413,7 @@ export default function ProjectManagement() {
                   />
                   <AvatarFallback>RG</AvatarFallback>
                 </Avatar>
-                <div className="flex-1 min-w-0">
+                <div className="flex-1 min-w-0 group-data-[collapsible=icon]:hidden">
                   <div className="text-sm font-medium text-gray-900 truncate">Rohit Gupta</div>
                   <div className="text-xs text-gray-500">Developer</div>
                 </div>
