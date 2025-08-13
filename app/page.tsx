@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useMemo } from "react"
+import { useState, useMemo, useEffect } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import {
   useReactTable,
@@ -25,11 +25,9 @@ import {
   ArrowUpDown,
   ArrowUp,
   ArrowDown,
-  Calendar,
   MessageSquare,
   Tag,
   User,
-  Clock,
   Edit3,
   Save,
   XCircle,
@@ -918,17 +916,49 @@ const mockData = [
   },
 ]
 
+const formatDate = (dateString: string) => {
+  const date = new Date(dateString)
+  const day = date.getDate()
+  const month = date.toLocaleString("default", { month: "long" })
+  const year = date.getFullYear()
+
+  const getOrdinalSuffix = (day: number) => {
+    if (day > 3 && day < 21) return "th"
+    switch (day % 10) {
+      case 1:
+        return "st"
+      case 2:
+        return "nd"
+      case 3:
+        return "rd"
+      default:
+        return "th"
+    }
+  }
+
+  return `${day}${getOrdinalSuffix(day)} ${month} ${year}`
+}
+
 const columnHelper = createColumnHelper()
 
 const Page = () => {
   const [selectedIssue, setSelectedIssue] = useState(null)
   const [isEditing, setIsEditing] = useState(false)
   const [editedIssue, setEditedIssue] = useState(null)
+  const [searchInput, setSearchInput] = useState("")
   const [globalFilter, setGlobalFilter] = useState("")
   const [sorting, setSorting] = useState([])
   const [columnFilters, setColumnFilters] = useState([])
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
   const [viewMode, setViewMode] = useState("table") // 'table' or 'grid'
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setGlobalFilter(searchInput)
+    }, 300)
+
+    return () => clearTimeout(timer)
+  }, [searchInput])
 
   const columns = useMemo(
     () => [
@@ -1085,7 +1115,7 @@ const Page = () => {
             )}
           </Button>
         ),
-        cell: ({ row }) => <span className="text-sm text-gray-600">{row.original.dateCreated}</span>,
+        cell: ({ row }) => <span className="text-sm text-gray-600">{formatDate(row.original.dateCreated)}</span>,
       }),
       columnHelper.accessor("lastUpdated", {
         header: ({ column }) => (
@@ -1104,7 +1134,7 @@ const Page = () => {
             )}
           </Button>
         ),
-        cell: ({ row }) => <span className="text-sm text-gray-600">{row.original.lastUpdated}</span>,
+        cell: ({ row }) => <span className="text-sm text-gray-600">{formatDate(row.original.lastUpdated)}</span>,
       }),
     ],
     [],
@@ -1145,6 +1175,7 @@ const Page = () => {
   }
 
   const clearSearch = () => {
+    setSearchInput("")
     setGlobalFilter("")
   }
 
@@ -1224,7 +1255,7 @@ const Page = () => {
 
             <div className="mt-3 pt-3 border-t border-gray-100">
               <div className="flex justify-between text-xs text-gray-500">
-                <span>Created: {row.original.dateCreated}</span>
+                Created: {formatDate(row.original.dateCreated)}
                 <span>Updated: {row.original.lastUpdated}</span>
               </div>
             </div>
@@ -1457,11 +1488,11 @@ const Page = () => {
                   <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
                   <Input
                     placeholder="Search issues..."
-                    value={globalFilter}
-                    onChange={(e) => setGlobalFilter(e.target.value)}
+                    value={searchInput}
+                    onChange={(e) => setSearchInput(e.target.value)}
                     className="pl-10 pr-10 w-80"
                   />
-                  {globalFilter && (
+                  {searchInput && (
                     <Button
                       variant="ghost"
                       size="sm"
@@ -1730,17 +1761,11 @@ const Page = () => {
                   <div className="grid grid-cols-2 gap-4">
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-2">Created</label>
-                      <div className="flex items-center gap-2 text-sm text-gray-600">
-                        <Calendar className="h-4 w-4" />
-                        {selectedIssue.dateCreated}
-                      </div>
+                      <p className="text-sm text-gray-600">{formatDate(selectedIssue.dateCreated)}</p>
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-2">Updated</label>
-                      <div className="flex items-center gap-2 text-sm text-gray-600">
-                        <Clock className="h-4 w-4" />
-                        {selectedIssue.lastUpdated}
-                      </div>
+                      <p className="text-sm text-gray-600">{formatDate(selectedIssue.lastUpdated)}</p>
                     </div>
                   </div>
 
